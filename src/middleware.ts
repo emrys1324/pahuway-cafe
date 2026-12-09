@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const TARA_RENTALS = "https://app.tararomblon.com/#rentals";
 /** Rider-only address, e.g. rider.padaya.online (any host starting with "rider."). */
 const isRiderHost = (host: string | null) => !!host && host.toLowerCase().startsWith("rider.");
 /** Paths the rider address may serve as-is (rider pages, APIs, assets, offline page). */
@@ -10,6 +11,10 @@ const SESSION_PATHS = /^\/(admin|rider|account|login|checkout|api)(\/|$)/;
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Baybayin scooter and car bookings now happen in Tara Romblon (one admin for every booking).
+  // Only the booking page moves: /baybayin/booking/<token> status pages keep working for bookings made here.
+  if (pathname === "/baybayin" || pathname === "/baybayin/") return NextResponse.redirect(TARA_RENTALS, 307);
 
   // rider.padaya.online → the rider pages only
   if (isRiderHost(request.headers.get("host"))) {
